@@ -14,9 +14,9 @@ from tasks import (
     analyze_filenames,
     validate_delimiter_consistency,
     add_audio_links,
-    export_database,
 )
 from ui.navigation import Screen, navigate_to, go_back_to_menu
+from ui.shared import export_session_database
 
 
 def screen_add_audio_links():
@@ -289,6 +289,7 @@ def screen_add_audio_links():
                     st.session_state.database_validated = False
                     st.session_state.database_filename = None
                     st.session_state.database_sheet_name = None
+                    st.session_state.database_source = None
                     st.session_state.selected_task = None
                     navigate_to(Screen.UPLOAD_DATABASE)
 
@@ -316,7 +317,7 @@ def screen_add_audio_links():
                 platform = st.session_state.get('_audio_link_platform', 'windows')
                 st.download_button(
                     label="Download Updated Database",
-                    data=export_database(result.df, platform=platform),
+                    data=export_session_database(result.df, platform=platform),
                     file_name="database_with_audio.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     type="primary",

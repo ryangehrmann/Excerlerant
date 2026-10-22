@@ -14,9 +14,9 @@ from tasks import (
     AI_ASSISTED_PROMPT,
     AIOutputParseResult,
     parse_ai_assisted_output,
-    export_database,
 )
 from ui.navigation import go_back_to_menu
+from ui.shared import export_session_database
 
 
 def _clear_process_cards_state():
@@ -372,7 +372,7 @@ def screen_process_cards():
                 with btn_col1:
                     st.download_button(
                         label="Download Updated Database",
-                        data=export_database(result.df),
+                        data=export_session_database(result.df),
                         file_name="database_processed.xlsx",
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         type="primary",

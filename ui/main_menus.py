@@ -9,10 +9,9 @@ placeholder, and the not-yet-implemented task placeholder.
 
 import streamlit as st
 
-from tasks import export_database
 from ui.navigation import Screen, navigate_to, go_back_to_menu
 from ui.tasks_registry import TASKS, ENABLED_TASKS, MENU_CATEGORIES
-from ui.shared import _render_main_menu_banner, _render_task_detail
+from ui.shared import _render_main_menu_banner, _render_task_detail, export_session_database
 
 
 def _start_participatory_card_sorting():
@@ -373,7 +372,7 @@ def _render_mode_menu(mode: str):
 
         st.download_button(
             label="Download Database",
-            data=export_database(st.session_state.database),
+            data=export_session_database(st.session_state.database),
             file_name="database.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             width="stretch",
@@ -387,6 +386,7 @@ def _render_mode_menu(mode: str):
             st.session_state.database_validated = False
             st.session_state.database_filename = None
             st.session_state.database_sheet_name = None
+            st.session_state.database_source = None
             st.session_state.selected_task = None
             navigate_to(Screen.WELCOME)
 

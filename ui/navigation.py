@@ -51,6 +51,8 @@ def init_session_state():
         "database_validated": False,
         "database_filename": None,
         "database_sheet_name": None,
+        # Bytes of the uploaded spreadsheet, so downloads keep its other sheets
+        "database_source": None,
         # Main menu state
         "selected_task": None,
         # Analysis mode: "collect", "manage", "phonological", "orthography",

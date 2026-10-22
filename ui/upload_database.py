@@ -111,6 +111,8 @@ def screen_upload_database():
                             st.session_state.database_validated = True
                             st.session_state.database_filename = "example_data.xlsx"
                             st.session_state.database_sheet_name = valid_sheets[0]
+                            with open(example_path, "rb") as f:
+                                st.session_state.database_source = f.read()
 
                             st.success("Example database loaded!")
                             proceed_after_upload()
@@ -165,6 +167,7 @@ def screen_upload_database():
                             st.session_state.database_validated = True
                             st.session_state.database_filename = uploaded_file.name
                             st.session_state.database_sheet_name = sheet_name
+                            st.session_state.database_source = uploaded_file.getvalue()
 
                             # Clean up temp state
                             for key in ["_temp_df", "_temp_filename", "_temp_sheet"]:
@@ -214,6 +217,7 @@ def screen_upload_database():
                                 st.session_state.database_validated = True
                                 st.session_state.database_filename = uploaded_file.name
                                 st.session_state.database_sheet_name = selected_sheet
+                                st.session_state.database_source = uploaded_file.getvalue()
 
                                 # Clean up temp state
                                 for key in ["_temp_df", "_temp_filename", "_temp_sheet"]:

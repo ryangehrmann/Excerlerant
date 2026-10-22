@@ -5,9 +5,20 @@ Helpers shared across the main-menu screens.
 
 import streamlit as st
 
-from tasks import COLON_RECOMMENDATION, reorder_columns
+from tasks import COLON_RECOMMENDATION, export_database, reorder_columns
 from ui.navigation import Screen, navigate_to
 from ui.tasks_registry import TASKS
+
+
+def export_session_database(df, platform: str = "windows") -> bytes:
+    """Export df as the database sheet of the uploaded spreadsheet, keeping
+    the upload's other sheets."""
+    return export_database(
+        df,
+        platform=platform,
+        source_file=st.session_state.get("database_source"),
+        sheet_name=st.session_state.get("database_sheet_name"),
+    )
 
 
 def _render_main_menu_banner():

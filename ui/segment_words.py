@@ -7,8 +7,8 @@ import pandas as pd
 import streamlit as st
 
 from tasks.segment_words import check_stop_h
-from tasks import segment_words, export_database
-from ui.shared import render_colon_locations
+from tasks import segment_words
+from ui.shared import export_session_database, render_colon_locations
 from ui.navigation import Screen, navigate_to, go_back_to_menu
 
 
@@ -170,6 +170,7 @@ def screen_segment_words():
                     st.session_state.database_validated = False
                     st.session_state.database_filename = None
                     st.session_state.database_sheet_name = None
+                    st.session_state.database_source = None
                     st.session_state.selected_task = None
                     navigate_to(Screen.UPLOAD_DATABASE)
 
@@ -242,7 +243,7 @@ def screen_segment_words():
             with btn_col1:
                 st.download_button(
                     label="Download Updated Database",
-                    data=export_database(result.df),
+                    data=export_session_database(result.df),
                     file_name="database_segmented.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     type="primary",

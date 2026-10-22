@@ -276,6 +276,7 @@ def screen_create_data_collection_script():
                     st.session_state.database_validated = False
                     st.session_state.database_filename = None
                     st.session_state.database_sheet_name = None
+                    st.session_state.database_source = None
                     st.session_state.selected_task = None
                     navigate_to(Screen.UPLOAD_DATABASE)
             else:

@@ -126,6 +126,49 @@ def add_link_column(df: pd.DataFrame, path_col: str = 'path') -> pd.DataFrame:
 # Excel Generation
 # =============================================================================
 
+def _write_workbook(
+    df: pd.DataFrame,
+    sheet_name: str,
+    source_file: bytes | None = None,
+) -> BytesIO:
+    """
+    Write df to an in-memory workbook as sheet_name.
+
+    With source_file (the originally uploaded spreadsheet), every other sheet
+    of that file is kept and sheet_name is replaced in its original position.
+    .xlsx sources are edited in place so the other sheets keep their
+    formatting; .xls/.ods sources (which openpyxl can't open) are rebuilt
+    from their values.
+    """
+    output = BytesIO()
+
+    if source_file is None:
+        with pd.ExcelWriter(output, engine='openpyxl') as writer:
+            df.to_excel(writer, sheet_name=sheet_name, index=False)
+        return output
+
+    try:
+        load_workbook(BytesIO(source_file))
+    except Exception:
+        # Not an .xlsx file - copy the other sheets over value by value
+        sheets = pd.read_excel(BytesIO(source_file), sheet_name=None, header=None)
+        if sheet_name not in sheets:
+            sheets[sheet_name] = None
+        with pd.ExcelWriter(output, engine='openpyxl') as writer:
+            for name, sheet_df in sheets.items():
+                if name == sheet_name:
+                    df.to_excel(writer, sheet_name=name, index=False)
+                else:
+                    sheet_df.to_excel(writer, sheet_name=name, index=False, header=False)
+        return output
+
+    output.write(source_file)
+    output.seek(0)
+    with pd.ExcelWriter(output, engine='openpyxl', mode='a', if_sheet_exists='replace') as writer:
+        df.to_excel(writer, sheet_name=sheet_name, index=False)
+    return output
+
+
 def generate_excel_file(
     df: pd.DataFrame,
     path_col: str | None = 'path',
@@ -133,6 +176,7 @@ def generate_excel_file(
     gloss_col: str | None = 'gloss',
     sheet_name: str = 'Lexical Database',
     platform: str = 'windows',
+    source_file: bytes | None = None,
 ) -> bytes:
     """
     Generate a formatted Excel file from DataFrame.
@@ -152,20 +196,25 @@ def generate_excel_file(
         gloss_col: Name of gloss column (italic formatting)
         sheet_name: Name for the Excel sheet
         platform: 'windows' or 'mac' - controls hyperlink behavior
+        source_file: Originally uploaded spreadsheet; if given, its other
+            sheets are kept and sheet_name is replaced with df
 
     Returns:
         Excel file as bytes
     """
     # Create Excel file in memory
-    output = BytesIO()
-
-    with pd.ExcelWriter(output, engine='openpyxl') as writer:
-        df.to_excel(writer, sheet_name=sheet_name, index=False)
+    output = _write_workbook(df, sheet_name, source_file)
 
     # Load workbook for formatting
     output.seek(0)
     wb = load_workbook(output)
-    ws = wb.active
+    ws = wb[sheet_name]
+
+    # Open the file on the database sheet (and only that sheet, so Excel
+    # doesn't treat several selected tabs as a group)
+    for other_ws in wb.worksheets:
+        other_ws.sheet_view.tabSelected = False
+    wb.active = ws
 
     # Apply auto filter and freeze top row
     ws.auto_filter.ref = ws.dimensions
@@ -372,7 +421,12 @@ def prepare_and_export(
     )
 
 
-def export_database(df: pd.DataFrame, platform: str = 'windows') -> bytes:
+def export_database(
+    df: pd.DataFrame,
+    platform: str = 'windows',
+    source_file: bytes | None = None,
+    sheet_name: str | None = None,
+) -> bytes:
     """
     Export database to formatted Excel file with automatic column detection.
 
@@ -385,10 +439,17 @@ def export_database(df: pd.DataFrame, platform: str = 'windows') -> bytes:
     Args:
         df: DataFrame to export
         platform: 'windows' or 'mac' - controls hyperlink behavior
+        source_file: Originally uploaded spreadsheet; if given (with
+            sheet_name), all its other sheets are kept in the export
+        sheet_name: Sheet the database was loaded from
 
     Returns:
         Excel file as bytes
     """
+    if source_file is None or not sheet_name:
+        source_file = None
+        sheet_name = 'Lexical Database'
+
     df = df.copy()
 
     # Auto-detect columns
@@ -409,6 +470,7 @@ def export_database(df: pd.DataFrame, platform: str = 'windows') -> bytes:
         path_col=path_col,
         link_col=link_col,
         gloss_col=gloss_col,
-        sheet_name='Lexical Database',
+        sheet_name=sheet_name,
         platform=platform,
+        source_file=source_file,
     )
