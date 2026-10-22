@@ -5,6 +5,46 @@ through git history in this folder — no more copy-pasting a new `v 0.X`
 folder per version. Older pre-git snapshots live in `../archive/`.
 
 ## v0.5 (current)
+- 2026-10-22 — Upload screen: the Load Database button now comes right after
+  "Data validation passed", above the blank-cell warnings, and each list of
+  index values with a blank cell is in a collapsed expander. Previously the
+  list sat above the button, which was easy to miss on a large database.
+- 2026-10-22 — Explode Entries, Segment Words and Check Database Formatting &
+  Update Entries are combined into one task, **Update Database**
+  (tasks/update_database.py, on the old Check Formatting screen). It runs
+  incrementally so users can transcribe in rounds: a row with an entry but
+  no word, alone in its item (index + categorical columns), is exploded;
+  words with all-blank segment columns are segmented, and all-'error' ones
+  retried; then the existing check and entry rebuild run. Hand-revised
+  segments are never re-segmented. Fixes the bug where a newly transcribed
+  entry in an already-processed database (blank `word`) failed validation.
+  A blank word in an item that already has words (or an item with several
+  rows and no words) still stops the task, now with a per-row report
+  (row, ID, the item's other words, its entry) and three ways to fix it.
+  `sub_index`/`word` are created if missing, so a never-exploded database
+  works too. Explode Entries and Segment Words are off the menu but their
+  screens remain (`ENABLED_TASKS` in ui/tasks_registry.py).
+- 2026-10-22 — Update Database adds missing tie characters: if an
+  affricate is written with a tie anywhere in the database (`t͡s`), untied
+  spellings of it (`ts`) in words about to be segmented get the tie first,
+  so users needn't type it every time and the C column stays consistent.
+  Only affricates already tied somewhere count (not double articulations;
+  untied `kp` stays a presyllable reading), a match followed by a combining
+  diacritic is skipped (`ts̪`), and already-segmented words aren't touched.
+  On by default, with a checkbox to turn it off; changed words are listed.
+  `find_tied_affricates` / `add_missing_ties` in tasks/segment_words.py.
+  On the Katu test database this fixed `ʔntsus²` (no onset rule for
+  ʔ + nasal + untied affricate) and made `tsaʔ¹` C=`t͡s` instead of `ts`.
+- 2026-10-22 — Segment Words: a word that fails after its tone is extracted
+  (unrecognized onset, no vowels) keeps its tone in `word` and gets 'error'
+  in T too. Previously T kept the tone and `word` lost it (`ʔntsus²` ->
+  `ʔntsus`), so the rebuilt entry dropped the tone and the row was never
+  retried. Found on the Katu test database.
+- 2026-10-22 — Export no longer writes the `word` formula on rows with
+  'error' in a segment column; the formula showed 'errorerror...' and lost
+  the word on re-upload. For files exported before this, Update Database
+  recovers such words from the entry (when it has one word per row) or asks
+  the user to retype them.
 - 2026-10-10 — Full-size `ɦ` now behaves like `h`: after an aspirable
   consonant it is read as voiced aspiration and written `ʱ` (`bɦa` -> `bʱ`,
   `dʑɦa` -> `dʑʱ`), and before a sonorant as pre-aspiration (`ɦma` -> `ʱm`).

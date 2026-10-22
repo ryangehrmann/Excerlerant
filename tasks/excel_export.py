@@ -325,7 +325,12 @@ def generate_excel_file(
             col: get_column_letter(df.columns.get_loc(col) + 1)
             for col in seg_cols
         }
-        for row_idx in range(2, len(df) + 2):
+        has_error = (df[seg_cols].astype(str).apply(lambda s: s.str.strip()) == 'error').any(axis=1)
+        for row_idx, error_row in zip(range(2, len(df) + 2), has_error):
+            # A word that couldn't be segmented keeps its text; a formula
+            # would show 'errorerror...' and lose it
+            if error_row:
+                continue
             concat = '&'.join(f'{seg_letters[col]}{row_idx}' for col in seg_cols)
             formula = f'=SUBSTITUTE({concat},"\u2205","")'
             cell = ws.cell(row=row_idx, column=word_col_idx)

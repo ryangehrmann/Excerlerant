@@ -84,12 +84,16 @@ class FormattingCheckResult:
     summary: dict = field(default_factory=dict)
 
 
-def detect_columns(df: pd.DataFrame) -> ColumnMappingResult:
+def detect_columns(
+    df: pd.DataFrame,
+    required_columns: list[str] | None = None,
+) -> ColumnMappingResult:
     """
     Detect required columns in the dataframe (case-insensitive).
 
     Args:
         df: DataFrame to analyze
+        required_columns: Columns to look for (default: FORMATTING_REQUIRED_COLUMNS)
 
     Returns:
         ColumnMappingResult with mapping of required names to actual column names,
@@ -103,7 +107,7 @@ def detect_columns(df: pd.DataFrame) -> ColumnMappingResult:
     actual_columns = list(df.columns)
     lowercase_to_actual = {col.lower(): col for col in actual_columns}
 
-    for required_col in FORMATTING_REQUIRED_COLUMNS:
+    for required_col in required_columns or FORMATTING_REQUIRED_COLUMNS:
         if required_col in actual_columns:
             # Exact match
             column_mapping[required_col] = required_col
@@ -174,6 +178,20 @@ def find_untranscribed_rows(
     ).transform("any")
 
     return candidate & ~group_has_word
+
+
+def validate_no_colons(df: pd.DataFrame) -> ValidationError | None:
+    """Colons in entries, words or segments may or may not be length marks,
+    so the user must resolve them."""
+    colon_locations = find_colons(df, ["entry", "word"] + SEGMENT_COLUMNS)
+    if not colon_locations:
+        return None
+    return ValidationError(
+        error_type="colons",
+        message=colon_error_message(colon_locations),
+        recommendation=COLON_RECOMMENDATION,
+        colon_locations=colon_locations,
+    )
 
 
 def validate_no_blanks(df: pd.DataFrame) -> ValidationError | None:
@@ -668,16 +686,9 @@ def check_database_formatting(
     if column_mapping:
         df = normalize_dataframe_columns(df, column_mapping)
 
-    # Colons in entries, words or segments may or may not be length marks, so
-    # the user must resolve them
-    colon_locations = find_colons(df, ["entry", "word"] + SEGMENT_COLUMNS)
-    if colon_locations:
-        return FormattingCheckResult(success=False, error=ValidationError(
-            error_type="colons",
-            message=colon_error_message(colon_locations),
-            recommendation=COLON_RECOMMENDATION,
-            colon_locations=colon_locations,
-        ))
+    error = validate_no_colons(df)
+    if error:
+        return FormattingCheckResult(success=False, error=error)
 
     # Convert lookalike/precomposed characters to Excelerant's forms. Done to
     # 'entry' too, so a change of storage form alone doesn't count as a

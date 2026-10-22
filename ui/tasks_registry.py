@@ -112,15 +112,15 @@ TASKS = {
     ),
     "update_entries_from_words": TaskInfo(
         id="update_entries_from_words",
-        name="Check Database Formatting & Update Entries",
+        name="Update Database",
         category="Configure Transcriptions",
-        description="Validate database formatting and reconstruct entries from words. Checks for proper data types, unique index+sub_index pairs, sequential sub_indices, and rebuilds entries by joining words in order.",
+        description="Bring the database up to date after a round of transcription. New entries are split into words (one row per word, numbered by sub_index), new words are segmented into P, R, C, M, V, F, T, then the whole database is checked and every entry is rebuilt from its words. Only rows that need a step get it, so earlier work, including hand-revised segments, is left alone.",
         requirements=[
-            "Database must have 'index', 'sub_index', 'entry', 'gloss', and 'word' columns",
+            "Database must have 'index', 'entry', and 'gloss' columns ('sub_index' and 'word' are created if missing)",
             "Each index+sub_index combination must be unique",
             "Sub_indices must be sequential within each index (auto-fixed if possible)",
         ],
-        example="Input: Words with sub_indices\nOutput: Validated data with reconstructed entries",
+        example="Input: 'pa ku' typed into the entry of an untranscribed row\nOutput: 'pa', 'ku' (2 rows with sub_index 1, 2), each segmented (C='p', V='a'; C='k', V='u')",
         youtube_url=None,
     ),
 
@@ -254,8 +254,8 @@ ENABLED_TASKS = {
     "create_data_collection_script",
     "create_prompts_list",
     "add_audio_links",
-    "explode_entries",
-    "segment_words",
+    # Explode Entries and Segment Words run as steps of Update Database; their
+    # screens still exist and can be re-enabled here
     "update_entries_from_words",
     "generate_cards",
     "process_cards",

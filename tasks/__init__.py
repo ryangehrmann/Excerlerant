@@ -78,6 +78,13 @@ from .check_database_formatting import (
     check_database_formatting,
 )
 
+from .update_database import (
+    UPDATE_REQUIRED_COLUMNS,
+    UPDATE_OPTIONAL_COLUMNS,
+    UpdateDatabaseResult,
+    update_database,
+)
+
 from .explode_entries import (
     ExplosionResult,
     explode_entries,
@@ -189,6 +196,11 @@ __all__ = [
     "FormattingCheckResult",
     "detect_columns",
     "check_database_formatting",
+    # update_database
+    "UPDATE_REQUIRED_COLUMNS",
+    "UPDATE_OPTIONAL_COLUMNS",
+    "UpdateDatabaseResult",
+    "update_database",
     # explode_entries
     "ExplosionResult",
     "explode_entries",

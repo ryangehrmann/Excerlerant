@@ -259,6 +259,42 @@ def _tied_unit_sides(unit: str) -> tuple[str, str]:
     left, right = unit.split(TIE)
     return left[0], right[0]
 
+
+def find_tied_affricates(texts) -> set[str]:
+    """Tied affricates (t͡s, t̪͡s̪, d͡ʑ, ...) used anywhere in texts. Double
+    articulations (k͡p) are left out: untied kp is read as a presyllable."""
+    units = {unit for text in texts if isinstance(text, str) for unit in TIED_UNIT_PATTERN.findall(text)}
+    return {unit for unit in units if ''.join(_tied_unit_sides(unit)) in AFFRICATES}
+
+
+def add_missing_ties(
+    series: pd.Series,
+    tied_affricates: set[str],
+) -> tuple[pd.Series, Counter]:
+    """Add the tie to untied spellings of the given tied affricates (ts ->
+    t͡s when t͡s is given). A match must not continue with a combining
+    diacritic, so ts̪ isn't read as t͡s.
+
+    Returns (series, Counter of tied unit -> number of cells changed)."""
+    if not tied_affricates:
+        return series, Counter()
+    patterns = {
+        unit: re.compile(f'{re.escape(unit.replace(TIE, ""))}(?![{re.escape(_TIE_MARKS)}])')
+        for unit in tied_affricates
+    }
+    counts = Counter()
+
+    def tie(text):
+        if not isinstance(text, str):
+            return text
+        for unit, pattern in patterns.items():
+            text, n = pattern.subn(unit, text)
+            if n:
+                counts[unit] += 1
+        return text
+
+    return series.map(tie), counts
+
 BASE_VOWELS_STR = 'iɪeɛæayʏøœɶɨɘəɜɵɐʉɯɤʌɑuʊoɔɒɿ'
 
 
@@ -1266,6 +1302,10 @@ def segment_words(
               .explode(word_col)
               .reset_index(drop=True))
 
+    # Words as cleaned, before tone extraction strips their tone marks; a word
+    # that ends up as an error keeps this form
+    cleaned_words = df[word_col].copy()
+
     # Step 3: Pre-scan for non-IPA characters -> mark error rows
     error_mask = pd.Series(False, index=df.index)
     error_words = {}  # word -> reason
@@ -1363,9 +1403,15 @@ def segment_words(
                         if word_text not in error_words:
                             error_words[word_text] = "unrecognizable onset pattern"
 
+    # A word that failed after its tone was extracted (no vowels, unrecognized
+    # onset) gets its tone back and 'error' in T too, like every other error row
+    seg_cols = ['P', 'R', 'C', 'M', 'V', 'F', 'T']
+    error_rows = df['C'] == 'error'
+    df.loc[error_rows, word_col] = cleaned_words[error_rows]
+    df.loc[error_rows, 'T'] = 'error'
+
     # Reconstruct word column from segmentation columns (P+R+C+M+V+F+T)
     # so the DataFrame matches what the Excel formula produces
-    seg_cols = ['P', 'R', 'C', 'M', 'V', 'F', 'T']
     non_error_mask = df['C'] != 'error'
     if non_error_mask.any():
         df.loc[non_error_mask, word_col] = (

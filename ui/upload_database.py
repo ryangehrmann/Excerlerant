@@ -23,7 +23,9 @@ BLANK_DESCRIPTIONS = {
 
 
 def show_validation_result(validation):
-    """Show validation errors (blocking) and blank-cell warnings (non-blocking)."""
+    """Show validation errors (blocking) or the validation-passed message.
+    Blank-cell warnings are shown separately, below the Load Database button
+    (show_blank_warnings)."""
     if not validation.valid:
         st.error("**Validation errors found.**")
 
@@ -46,14 +48,19 @@ def show_validation_result(validation):
 
     st.success("Data validation passed")
 
+
+def show_blank_warnings(validation):
+    """Non-blocking warnings about blank cells, each with a collapsed list of
+    the affected index values."""
     for col_name, indices in validation.blank_indices.items():
         description = BLANK_DESCRIPTIONS.get(col_name, f"have a blank '{col_name}' cell")
         st.warning(
             f"**{len(indices):,} rows {description}.** They'll be kept in the database "
             "and skipped by steps that need them."
         )
-        st.caption(f"Index values of rows with a blank `{col_name}` (use the copy button):")
-        st.code(", ".join(indices), language=None, wrap_lines=True)
+        with st.expander(f"Index values of rows with a blank `{col_name}`"):
+            st.caption("Use the copy button to copy the list.")
+            st.code(", ".join(indices), language=None, wrap_lines=True)
 
 
 def screen_upload_database():
@@ -177,6 +184,8 @@ def screen_upload_database():
                             st.success("Database loaded!")
                             proceed_after_upload()
 
+                        show_blank_warnings(validation)
+
             else:
                 # Multiple valid sheets - user must choose
                 st.info(f"Found {len(valid_sheets)} sheets with required columns. Please select one:")
@@ -226,6 +235,8 @@ def screen_upload_database():
 
                                 st.success("Database loaded!")
                                 proceed_after_upload()
+
+                            show_blank_warnings(validation)
 
         st.markdown("---")
 

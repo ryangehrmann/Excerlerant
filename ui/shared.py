@@ -6,8 +6,51 @@ Helpers shared across the main-menu screens.
 import streamlit as st
 
 from tasks import COLON_RECOMMENDATION, export_database, reorder_columns
-from ui.navigation import Screen, navigate_to
+from ui.navigation import Screen, navigate_to, go_back_to_menu
 from ui.tasks_registry import TASKS
+
+
+STOP_H_WARNING = (
+    "**Warning:** Excelerant will interpret sequences of stop/affricate + h/ɦ "
+    "as a single aspirated segment (see examples below). If the \"h\" or \"ɦ\" "
+    "characters in these "
+    "examples actually represent a separate segment, you should either "
+    "(1) quit now and update the transcription in your database before running "
+    "Excelerant again or (2) allow Excelerant to continue, understanding that "
+    "you will need to fix the segmentation of words like this later."
+)
+
+
+def render_stop_h_warning(stop_h, params_key: str):
+    """Warning shown before segmenting when words contain stop + plain 'h'.
+    'Continue anyway' sets stop_h_confirmed in st.session_state[params_key]."""
+    st.warning(STOP_H_WARNING)
+
+    n = len(stop_h.row_ids)
+    st.markdown(
+        f"**{n:,} {'word contains' if n == 1 else 'words contain'}** "
+        "a stop or affricate followed by `h` or `ɦ`."
+    )
+    if stop_h.examples is not None:
+        shown = len(stop_h.examples)
+        caption = "How Excelerant will segment them"
+        if shown < len(stop_h.row_ids):
+            caption += f" (first {shown})"
+        st.markdown(f"**{caption}:**")
+        st.dataframe(stop_h.examples, width="stretch", hide_index=True)
+
+    st.caption("IDs of all affected words (index.sub_index; use the copy button):")
+    st.code(", ".join(stop_h.row_ids), language=None, wrap_lines=True)
+
+    stop_col, continue_col = st.columns(2)
+    with stop_col:
+        if st.button("Stop and fix my database", width="stretch"):
+            st.session_state.pop(params_key, None)
+            go_back_to_menu()
+    with continue_col:
+        if st.button("Continue anyway", type="primary", width="stretch"):
+            st.session_state[params_key]["stop_h_confirmed"] = True
+            st.rerun()
 
 
 def export_session_database(df, platform: str = "windows") -> bytes:

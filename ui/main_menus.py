@@ -173,7 +173,7 @@ def screen_manage_database_hub():
 
         st.markdown("")
 
-        st.markdown("#### Update entries from revised transcriptions")
+        st.markdown("#### Keep the database up to date")
         st.markdown(
             """
             In an Excelerant database, each entry is split into words (one
@@ -184,36 +184,27 @@ def screen_manage_database_hub():
             after deciding an onset is phonemically /ʔb/ rather than [b]),
             the word updates automatically.
 
-            The `entry` column doesn't. **Check Database Formatting & Update
-            Entries** rebuilds every entry from its current words, so entries
-            reflect your latest phonemic transcription. Whenever an entry
-            changes, the previous entries are saved in a dated column (for
-            example `entry_before_2026-10-10`), so the database keeps a record
-            of each revision.
+            **Update Database** does everything else in one step. It splits
+            entries you've newly transcribed into words, segments new words,
+            checks the database's formatting, and rebuilds every entry from
+            its current words, so entries reflect your latest phonemic
+            transcription. Only rows that need a step get it, so earlier
+            work, including segments you've revised by hand, is left alone.
+            Whenever an entry changes, the previous entries are saved in a
+            dated column (for example `entry_before_2026-10-22`), so the
+            database keeps a record of each revision.
 
             A typical cycle:
             1. Download your database from Excelerant.
-            2. Revise segments or words in Excel as your analysis progresses.
-            3. Upload the spreadsheet here and run **Check Database
-               Formatting & Update Entries**.
+            2. Transcribe more items in the `entry` column, or revise segments
+               or words, in Excel.
+            3. Upload the spreadsheet here and run **Update Database**.
             4. Download the updated database.
-            """
-        )
-
-        st.markdown("")
-
-        st.markdown("#### Setting up and extending the database")
-        st.markdown(
-            """
-            - **Explode Entries** splits multi-word entries into one word per
-              row, adding the `word` and `sub_index` columns.
-            - **Segment Words** breaks each word into the `P`-`T` segment
-              columns.
-            - **Add Audio File Links to Database** matches your recordings
-              to entries by index and adds clickable links to them.
 
             Rows that aren't transcribed yet can stay blank; they're carried
-            through every step and filled in later.
+            through and filled in later. **Add Audio File Links to Database**
+            matches your recordings to entries by index and adds clickable
+            links to them.
             """
         )
 
