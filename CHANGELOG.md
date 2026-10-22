@@ -5,6 +5,13 @@ through git history in this folder — no more copy-pasting a new `v 0.X`
 folder per version. Older pre-git snapshots live in `../archive/`.
 
 ## v0.5 (current)
+- 2026-10-22 — Manage Database now opens a choice page like the other
+  sections: Add Audio File Links (straight to upload) or Update
+  Transcriptions (the explanation page that Manage Database used to open,
+  `screen_manage_update_info`, whose Back button returns to the choice).
+  The chosen task opens directly once the database is loaded
+  (`manage_task_screen`, read by `proceed_after_upload`) instead of the
+  task menu; Back to Main Menu from it still reaches the menu.
 - 2026-10-22 — Upload screen: the Load Database button now comes right after
   "Data validation passed", above the blank-cell warnings, and each list of
   index values with a blank cell is in a collapsed expander. Previously the

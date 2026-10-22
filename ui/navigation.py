@@ -22,6 +22,7 @@ class Screen:
     ORTHOGRAPHY_HUB = "orthography_hub"
     COLLECT_LEXICAL_DATA_HUB = "collect_lexical_data_hub"
     MANAGE_DATABASE_HUB = "manage_database_hub"
+    MANAGE_UPDATE_INFO = "manage_update_info"
     COLLECT_PLATFORM = "collect_platform"
     STANDARD_WORD_LISTS = "standard_word_lists"
     SCRIPT_CONVERTER = "script_converter"
@@ -60,6 +61,9 @@ def init_session_state():
         # set by their welcome-screen hubs; "card_sorting" by either hub's
         # Participatory Card Sorting button.
         "analysis_mode": None,
+        # Manage Database: task screen picked on the Manage Database landing,
+        # opened directly once the database is uploaded (then cleared)
+        "manage_task_screen": None,
         # Collect Data: "standard" (bundled word list tool) or "custom" (upload)
         "collect_source": None,
         # Collect Data recording platform: "speechrecorder" (PC/Mac) or
@@ -97,10 +101,15 @@ def go_back_to_menu():
 
 def proceed_after_upload():
     """Where the upload screen sends the user once a database is loaded.
-    Collect Data goes on to the recording-platform choice; every other mode
-    goes straight to its task menu."""
-    if st.session_state.get("analysis_mode") == "collect":
+    Collect Data goes on to the recording-platform choice; Manage Database
+    opens the task picked on its landing page, if any; every other mode goes
+    straight to its task menu."""
+    mode = st.session_state.get("analysis_mode")
+    manage_task_screen = st.session_state.pop("manage_task_screen", None)
+    if mode == "collect":
         navigate_to(Screen.COLLECT_PLATFORM)
+    elif mode == "manage" and manage_task_screen:
+        navigate_to(manage_task_screen)
     else:
         go_back_to_menu()
 

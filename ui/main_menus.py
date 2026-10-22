@@ -150,9 +150,16 @@ def screen_collect_lexical_data_hub():
             navigate_to(Screen.WELCOME)
 
 
+def _start_manage_task(task_id: str, task_screen: str):
+    """Remember the task picked on the Manage Database landing, so the upload
+    screen opens it directly once the database is loaded."""
+    st.session_state.selected_task = task_id
+    st.session_state.manage_task_screen = task_screen
+
+
 def screen_manage_database_hub():
-    """Manage Database landing: explains what the section is for (keeping an
-    existing Excelerant database in step with the analysis), then uploads."""
+    """Manage Database landing: add audio file links, or update
+    transcriptions (via an explanation page)."""
 
     col1, col2, col3 = st.columns([1, 2, 1])
 
@@ -165,8 +172,55 @@ def screen_manage_database_hub():
             """
             ### Manage Database
 
-            Use this section once you have an Excelerant lexical database. It
-            keeps the database in step with your analysis as your
+            Use this section once you have an Excelerant lexical database. What
+            would you like to do with it?
+            """
+        )
+
+        st.markdown("")
+
+        st.markdown("#### Add audio file links")
+        st.markdown(
+            "Match your recordings to entries by index and add clickable links "
+            "to them in the database."
+        )
+        if st.button("Add Audio File Links", width="stretch", type="primary"):
+            _start_manage_task("add_audio_links", Screen.TASK_ADD_AUDIO_LINKS)
+            navigate_to(Screen.UPLOAD_DATABASE)
+
+        st.markdown("")
+
+        st.markdown("#### Update transcriptions")
+        st.markdown(
+            "Bring the database up to date after transcribing more items or "
+            "revising segments: new entries are split into words and segmented, "
+            "and every entry is rebuilt from its words."
+        )
+        if st.button("Update Transcriptions", width="stretch", type="primary"):
+            navigate_to(Screen.MANAGE_UPDATE_INFO)
+
+        st.markdown("")
+
+        if st.button("Back to Welcome", width="stretch"):
+            navigate_to(Screen.WELCOME)
+
+
+def screen_manage_update_info():
+    """Explains the Update Database cycle (keeping an existing Excelerant
+    database in step with the analysis), then uploads."""
+
+    col1, col2, col3 = st.columns([1, 2, 1])
+
+    with col2:
+        st.markdown("---")
+        st.image("assets/excelerant_banner.png", width="stretch")
+        st.markdown("---")
+
+        st.markdown(
+            """
+            ### Update Transcriptions
+
+            Keep your database in step with your analysis as your
             transcriptions develop.
             """
         )
@@ -202,21 +256,20 @@ def screen_manage_database_hub():
             4. Download the updated database.
 
             Rows that aren't transcribed yet can stay blank; they're carried
-            through and filled in later. **Add Audio File Links to Database**
-            matches your recordings to entries by index and adds clickable
-            links to them.
+            through and filled in later.
             """
         )
 
         st.markdown("")
 
         if st.button("Upload my database", width="stretch", type="primary"):
+            _start_manage_task("update_entries_from_words", Screen.TASK_UPDATE_ENTRIES_FROM_WORDS)
             navigate_to(Screen.UPLOAD_DATABASE)
 
         st.markdown("")
 
-        if st.button("Back to Welcome", width="stretch"):
-            navigate_to(Screen.WELCOME)
+        if st.button("Back", width="stretch"):
+            navigate_to(Screen.MANAGE_DATABASE_HUB)
 
 
 def screen_collect_platform():
